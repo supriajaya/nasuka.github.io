@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kontrol Naga Naspay</title>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--text:#14213d;--c:#9ca3af;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f172a;--card:#1e293b;--text:#f1f5f9;color-scheme:dark}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
+main{width:min(340px,90vw);padding:24px;box-sizing:border-box;background:var(--card);border-radius:20px;border-top:8px solid var(--c);text-align:center}
+h1{font-size:20px;margin:0}
+img{width:180px;height:180px;object-fit:contain;margin:16px auto;display:block}
+.tombol{display:flex;gap:10px;margin-top:16px}
+button{flex:1;padding:16px;border:0;border-radius:12px;font-size:18px;font-weight:700;color:#fff;cursor:pointer}
+#on{background:#1d4ed8}#off{background:#b91c1c}
+button:disabled{opacity:.45;cursor:default}
+</style>
+</head>
+<body>
+<main>
+<h1>Kontrol Naga Naspay</h1>
+<img id="naga" alt="Pratinjau naga">
+<div id="info" role="status">Menghubungkan…</div>
+<div class="tombol">
+<button id="on" disabled>ON</button>
+<button id="off" disabled>OFF</button>
+</div>
+</main>
+<script>
+firebase.initializeApp({databaseURL:"https://endata-nasuka-wireless-default-rtdb.asia-southeast1.firebasedatabase.app/"});
+const ref = firebase.database().ref('settings/systemStatus');
+const $ = id => document.getElementById(id);
+ref.on('value', s => {
+  const on = s.val() === 'ON';
+  $('naga').src = 'https://nasuka.pro/gambar/naga' + (on ? 'biru' : 'merah') + '.gif';
+  document.querySelector('main').style.setProperty('--c', on ? '#1d4ed8' : '#b91c1c');
+  $('info').textContent = on ? 'ON, naga biru tampil di aplikasi' : 'OFF, naga merah tampil di aplikasi';
+  $('on').disabled = on;
+  $('off').disabled = !on && s.val() === 'OFF';
+}, e => $('info').textContent = 'Gagal membaca status: ' + e.message);
+function ubah(v){
+  if (!confirm('Ubah status sistem menjadi ' + v + '?')) return;
+  ref.set(v).catch(e => alert('Gagal mengubah. Cek rules RTDB untuk "settings".\n' + e.message));
+}
+$('on').onclick = () => ubah('ON');
+$('off').onclick = () => ubah('OFF');
+</script>
+</body>
+</html>
